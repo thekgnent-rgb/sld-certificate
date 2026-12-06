@@ -140,6 +140,10 @@ button.d{background:var(--er)}
  <label>Wiring condition</label><input data-k="wir">
  <label>Remark</label><input data-k="rem">
  <label>Technician name</label><input data-k="tech">
+
+ <h3>Copy text</h3>
+ <textarea id="ct" rows="7" readonly></textarea>
+ <button id="cp" style="margin-top:6px;width:100%">📋 Copy text</button>
 </div>
 <div class="prev"><div id="cert"></div></div>
 </div>
@@ -209,7 +213,7 @@ function shrink(file,max,cb){const r=new FileReader();r.onload=()=>{const im=new
  c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/png'))};im.src=r.result};r.readAsDataURL(file)}
 
 function render(){
- const d=S.data,b=B(),lh=b.lh,qs=S.qs;
+ const d=S.data,b=B(),lh=b.lh,qs=S.qs;upText(d,b);
  const row=(l,v,c)=>`<div${c?` class="${c}"`:''}><b>${l}</b><span>${esc(v)}</span></div>`;
  $('#cert').innerHTML=`
  <div class="hd" style="min-height:${Math.max(qs,lh)+60}px">
@@ -256,6 +260,8 @@ function render(){
  </div>`;
 }
 
+function upText(d,b){const U=x=>String(x||'').toUpperCase();
+ $('#ct').value=`${U(d.mf)}/SLD NO-${U(d.sg)}, DATE OF RENEWAL- ${fmt(d.ren)}, NEXT RENEWAL DATE- ${fmt(d.nrn)}, MAKE- ${U(d.vmk)}, MODEL- ${U(d.vm)}, SET SPEED- ${d.sp||''}, VEHICLE REGISTRATION NO- ${U(d.reg)}, ENGINE NO- ${U(d.en)}, CHASSIS NO- ${U(d.ch)}, CUSTOMER NAME- ${U(d.cn)}, MOBILE- ${d.ph||''}, DEALER NAME- ${U(b.sp||b.name)}`}
 function buildDL(){$('#dls').innerHTML=Object.keys(FX).map(k=>`<datalist id="dl-${k}">${(S.opts[k]||[]).map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`).join('')}
 function fillBranchSel(){const s=$('#branch');s.innerHTML=S.branches.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');s.value=S.active}
 function fillSet(){const b=B();$('#bName').value=b.name;$('#bAddr').value=b.addr;$('#bCon').value=b.con;$('#bSp').value=b.sp||'';
@@ -340,6 +346,7 @@ async function dlPdf(){try{msg('PDF ban rahi hai…');const c=await grab();const
  dlFile(fname('pdf'),p.output('blob'));msg('PDF download ho gayi ✔')}catch(e){msg('PDF nahi ban payi: '+(e&&e.message||e))}}
 async function dlImg(){try{const c=await grab();const b=await new Promise(r=>c.toBlob(r,'image/png'));dlFile(fname('png'),b);msg('Image download ho gayi ✔')}catch(e){msg('Image nahi ban payi.')}}
 $('#dlPdf').onclick=dlPdf;$('#dlImg').onclick=dlImg;
+$('#cp').onclick=async()=>{const t=$('#ct'),b=$('#cp');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}b.textContent='✔ Copy ho gaya';setTimeout(()=>b.textContent='📋 Copy text',1800)};
 $('#bk').onclick=()=>{dlFile('certificate-backup-'+today()+'.json',new Blob([JSON.stringify({settings:{branches:S.branches,opts:S.opts,qs:S.qs},records:R})],{type:'application/json'}));msg('Backup download ho gaya ✔')};
 $('#rs').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const j=JSON.parse(r.result);
  if(j.settings&&j.settings.branches){S.branches=j.settings.branches;S.opts=j.settings.opts||S.opts;S.qs=j.settings.qs||S.qs}
