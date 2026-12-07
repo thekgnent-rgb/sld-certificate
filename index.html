@@ -218,17 +218,20 @@ const defBranches=[
 const blank=()=>({sr:'',ren:today(),nxt:addYear(today()),nrn:addYear(today()),sg:'',mf:'',gt:'',ta:'',tr:'',cop:'',copd:'',ag:'',sp:'60',seal:'',vm:'',vmk:'',reg:'',ch:'',en:'',cn:'',ph:'',ad:'',sld:'',gear:'',wir:'',rem:'',tech:'',rnw:'',pl:'',rd:'',my:'',ee:'',dn:'',da:'',sm:'',st:'',inv:'',invd:''});
 const sampleB={rnw:'RNW/2026-2027/MH0840815',pl:'Maharashtra',ren:'2026-11-30',nrn:'2027-11-29',sg:'CE01030097079',reg:'MH08W8135',vm:'TATA LPK 2518',vmk:'TATA',en:'57835',ch:'00756',rd:'2015-30-04',my:'2015',cn:'SUDARSHAN ENTERPRISES',ph:'9552896948',ad:'RATNAGIRI',dn:'K G N ENTERPRISES',da:'kgn enterprises ratnagiri',sm:'MASL-A1050',ta:'CE0103',st:'Fuel Type',tr:'MICR',inv:'2026-3078',invd:'24-06-2022',sp:'60'};
 const sample={sr:'974431807',ren:'2026-12-06',nxt:'2027-12-05',nrn:'2027-12-05',sg:'210360566',mf:'Grl Engineers',gt:'',ta:'CC1763',tr:'CT0VM0930',cop:'CC0BP5060',copd:'31 Mar 2027',ag:'ICAT',sp:'60',seal:'3GBT077577',vm:'MAHINDRA BOLERO PICKUP',vmk:'MAHINDRA',reg:'MH08W5655',ch:'11666',en:'63076',cn:'SHANTADURGA GAS',ph:'8788484974',ad:'RATNAGIRI',sld:'',gear:'',wir:'',rem:'',tech:'HO'};
-let S={branches:defBranches,active:0,qr:'',qs:100,data:blank(),opts:seedOpts,cur:null,type:'a',tn:{a:'Type 1 – Re-Calibration',b:'Type 2 – AMC Renewal'}};
+let S={branches:defBranches,active:0,qr:'',qs:100,data:blank(),opts:seedOpts,cur:null,qb:113,st:{},type:'a',tn:{a:'Type 1 – Re-Calibration',b:'Type 2 – AMC Renewal'}};
 let R=[];
-try{const r=localStorage.getItem('cert-draft');if(r){const p=JSON.parse(r);S.data={...blank(),...p.data};S.qr=p.qr||'';S.cur=p.cur||null;S.of=p.of||'';S.active=p.active||0;S.type=p.type||'a'}}catch(e){}
-S.opts=S.opts||seedOpts;S.qs=S.qs||100;S.data={...blank(),...S.data};S.branches.forEach(b=>{b.lh=b.lh||100;b.sh=b.sh||80;b.sp=b.sp||''});
+try{const r=localStorage.getItem('cert-draft');if(r){const p=JSON.parse(r);S.type=p.type||'a';S.st=p.st||{a:{data:p.data,qr:p.qr||'',cur:p.cur||null,of:p.of||'',active:p.active||0}};S.qb=p.qb||113;const x=S.st[S.type]||{};S.data={...blank(),...x.data};S.qr=x.qr||'';S.cur=x.cur||null;S.of=x.of||'';S.active=x.active||0}}catch(e){}
+S.opts=S.opts||seedOpts;S.qs=S.qs||100;S.data={...blank(),...S.data};S.BR={a:S.branches,b:JSON.parse(JSON.stringify(defBranches))};S.branches=S.BR[S.type];[...S.BR.a,...S.BR.b].forEach(b=>{b.lh=b.lh||100;b.sh=b.sh||80;b.sp=b.sp||''});
+const Q=()=>S.type==='b'?S.qb:S.qs,setQ=v=>{if(S.type==='b')S.qb=v;else S.qs=v};
+function stash(){S.st[S.type]={data:S.data,qr:S.qr,cur:S.cur,of:S.of,active:S.active}}
+function setType(t){if(t===S.type)return;stash();S.type=t;const x=S.st[t]||{};S.data={...blank(),...x.data};S.qr=x.qr||'';S.cur=x.cur||null;S.of=x.of||'';S.active=x.active||0;S.branches=S.BR[t]}
 const msg=t=>{$('#msg').textContent=t;$('#msg2').textContent=t};
-let tmr=null,lastB=[],lastS='';
-function save(){try{localStorage.setItem('cert-draft',JSON.stringify({data:S.data,qr:S.qr,cur:S.cur,of:S.of,active:S.active,type:S.type}))}catch(e){}
+let tmr=null,lastB={a:[],b:[]},lastS='';
+function save(){try{stash();localStorage.setItem('cert-draft',JSON.stringify({st:S.st,type:S.type,qb:S.qb}))}catch(e){}
  if(!configured)return;clearTimeout(tmr);tmr=setTimeout(flush,900)}
 async function flush(){tmr=null;try{
- for(let i=0;i<S.branches.length;i++){const j=JSON.stringify(S.branches[i]);if(j!==lastB[i]){if(j.length>900000){msg('Logo/stamp is too large – use a smaller image.');continue}await setDoc(doc(db,'branches','b'+i),S.branches[i]);lastB[i]=j}}
- const o=JSON.stringify({opts:S.opts,qs:S.qs,tn:S.tn});if(o!==lastS){await setDoc(doc(db,'settings','main'),{opts:S.opts,qs:S.qs,tn:S.tn});lastS=o}
+ for(const t of ['a','b'])for(let i=0;i<S.BR[t].length;i++){const j=JSON.stringify(S.BR[t][i]);if(j!==lastB[t][i]){if(j.length>900000){msg('Logo/stamp is too large – use a smaller image.');continue}await setDoc(doc(db,t==='a'?'branches':'branchesB','b'+i),S.BR[t][i]);lastB[t][i]=j}}
+ const o=JSON.stringify({opts:S.opts,qs:S.qs,qb:S.qb,tn:S.tn});if(o!==lastS){await setDoc(doc(db,'settings','main'),{opts:S.opts,qs:S.qs,qb:S.qb,tn:S.tn});lastS=o}
  }catch(e){msg('Cloud save error: '+(e.message||e))}}
 const B=()=>S.branches[S.active];
 
@@ -237,7 +240,7 @@ function shrink(file,max,cb){const r=new FileReader();r.onload=()=>{const im=new
  c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/png'))};im.src=r.result};r.readAsDataURL(file)}
 
 function render(){
- const d=S.data,b=B(),lh=b.lh,qs=S.qs;upText(d,b);$('#cert').className=S.type;if(S.type==='b'){renderB(d,b,lh,qs);return}
+ const d=S.data,b=B(),lh=b.lh,qs=Q();upText(d,b);$('#cert').className=S.type;if(S.type==='b'){renderB(d,b,lh,qs);return}
  const row=(l,v,c)=>`<div${c?` class="${c}"`:''}><b>${l}</b><span>${esc(v)}</span></div>`;
  $('#cert').innerHTML=`
  <div class="hd" style="min-height:${Math.max(qs,lh)+38}px">
@@ -325,7 +328,7 @@ function upText(d,b){const U=x=>String(x||'').toUpperCase();
 function buildDL(){$('#dls').innerHTML=Object.keys(FX).map(k=>`<datalist id="dl-${k}">${(S.opts[k]||[]).map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`).join('')}
 function fillBranchSel(){const s=$('#branch');s.innerHTML=S.branches.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');s.value=S.active}
 function fillSet(){const b=B();$('#bName').value=b.name;$('#bAddr').value=b.addr;$('#bCon').value=b.con;$('#bSp').value=b.sp||'';$('#bJur').value=b.jur||'Delhi';
- $('#lh2').value=b.lh2||45;$('#lh2V').textContent=b.lh2||45;$('#lh').value=b.lh;$('#lhV').textContent=b.lh;$('#sh').value=b.sh;$('#shV').textContent=b.sh;$('#qs').value=S.qs;$('#qsV').textContent=S.qs}
+ $('#lh2').value=b.lh2||45;$('#lh2V').textContent=b.lh2||45;$('#lh').value=b.lh;$('#lhV').textContent=b.lh;$('#sh').value=b.sh;$('#shV').textContent=b.sh;$('#qs').value=Q();$('#qsV').textContent=Q()}
 function fillForm(){document.querySelectorAll('[data-k]').forEach(i=>i.value=S.data[i.dataset.k]||'');$('#ren').value=S.data.ren;$('#nxt').value=S.data.nxt;$('#nrn').value=S.data.nrn}
 function fillFx(){const k=$('#fxSel').value;$('#fxTa').value=(S.opts[k]||[]).join('\n')}
 function refresh(){save();render()}
@@ -336,7 +339,7 @@ function applyType(){const b=S.type==='b';
  document.querySelectorAll('[data-k]').forEach(i=>{if(AO.includes(i.dataset.k))wrapOf(i).forEach(e=>e.style.display=b?'none':'')});
  $('#nxt').parentElement.style.display=b?'none':'';$('#hChk').style.display=b?'none':'';$('#bx').style.display=b?'block':'none';$('#bJurW').style.display=b?'':'none'}
 function loadAll(){fillBranchSel();fillSet();fillForm();fillTypes();applyType();render()}
-$('#ctype').onchange=e=>{S.type=e.target.value;applyType();refresh()};
+$('#ctype').onchange=e=>{setType(e.target.value);loadAll();save()};
 $('#togTn').onclick=()=>{const s=$('#tnb');s.style.display=s.style.display==='block'?'none':'block'};
 ['a','b'].forEach(k=>$('#tn_'+k).oninput=e=>{S.tn[k]=e.target.value;fillTypes(true);refresh()});
 $('#smp').onclick=()=>{S.data={...blank(),...sampleB};fillForm();refresh()};
@@ -353,7 +356,7 @@ $('#rmStamp').onclick=()=>{B().stamp='';refresh()};
 $('#lh').oninput=e=>{B().lh=+e.target.value;$('#lhV').textContent=e.target.value;refresh()};
 $('#lh2').oninput=e=>{B().lh2=+e.target.value;$('#lh2V').textContent=e.target.value;refresh()};
 $('#sh').oninput=e=>{B().sh=+e.target.value;$('#shV').textContent=e.target.value;refresh()};
-$('#qs').oninput=e=>{S.qs=+e.target.value;$('#qsV').textContent=e.target.value;refresh()};
+$('#qs').oninput=e=>{setQ(+e.target.value);$('#qsV').textContent=e.target.value;refresh()};
 $('#qr').onchange=e=>{const f=e.target.files[0];if(f)shrink(f,400,u=>{S.qr=u;refresh()})};
 $('#rmQr').onclick=()=>{S.qr='';$('#qr').value='';refresh()};
 $('#fxSel').innerHTML=Object.entries(FX).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
@@ -369,11 +372,11 @@ $('#nrn').onchange=e=>{S.data.nrn=e.target.value;refresh()};
 /* records */
 async function saveRec(){
  if(!S.data.reg){msg('Enter the Registration no. first.');return}
- const rec={id:S.cur||('r'+Date.now()),saved:Date.now(),branch:S.active,type:S.type,data:{...S.data},qr:S.qr,qs:S.qs,of:S.of||''};
+ const rec={id:S.cur||('r'+Date.now()),saved:Date.now(),branch:S.active,type:S.type,data:{...S.data},qr:S.qr,qs:Q(),of:S.of||''};
  try{await setDoc(doc(db,'records',rec.id),rec);S.cur=rec.id;save();msg('Saved to cloud ✔ – '+S.data.reg+' will show in Records until '+fmt(S.data.nrn)+'.')}catch(e){msg('Save failed: '+(e.message||e))}
 }
-function openRec(r){S.data={...blank(),...r.data};S.qr=r.qr||'';S.qs=r.qs||100;if(S.branches[r.branch])S.active=r.branch;S.cur=r.id;S.of=r.of||'';S.type=r.type||'a';loadAll();show('c')}
-function renewFrom(data,id){
+function openRec(r){setType(r.type||'a');S.data={...blank(),...r.data};S.qr=r.qr||'';setQ(r.qs||(S.type==='b'?113:100));if(S.branches[r.branch])S.active=r.branch;S.cur=r.id;S.of=r.of||'';loadAll();show('c')}
+function renewFrom(data,id,ty){if(ty)setType(ty);
  const t=today();S.data={...blank(),...data,ren:t,nxt:addYear(t),nrn:addYear(t),sr:'',rnw:'',seal:'',tr:'',copd:data.copd};
  S.qr='';S.cur=null;S.of=id||'';loadAll();show('c');
  msg('Renewal ready: previous details are loaded. Enter the new Sr. No., seal and QR, change anything else needed, then press Save.');
@@ -391,13 +394,13 @@ function updTab(){$('#tRec').textContent='Records ('+R.length+')'}
 function renderRec(){
  const f=$('#rf').value,q=$('#rq').value.toLowerCase();
  const list=R.filter(r=>{const s=status(r);return(f==='all'||(f==='act'?s.a:!s.a))&&(!q||[r.data.reg,r.data.cn,r.data.sr].join(' ').toLowerCase().includes(q))}).sort((a,b)=>b.saved-a.saved);
- $('#rl').innerHTML=list.length?list.map(r=>{const s=status(r),br=S.branches[r.branch];
+ $('#rl').innerHTML=list.length?list.map(r=>{const s=status(r),br=S.BR[r.type||'a'][r.branch];
   return`<div class="rc"><div><b>${esc(r.data.reg)}</b> · ${esc(r.data.cn)}<div class="hint">${esc(br?br.name:'')} · ${esc(S.tn[r.type||'a'])} · Sr. ${esc(r.data.sr)} · ${fmt(r.data.ren)} → ${fmt(r.data.nrn)}</div><span class="chip ${s.c}">${s.t}</span></div>
   <div class="acts"><button class="s" data-a="open" data-id="${r.id}">Open</button><button data-a="pdf" data-id="${r.id}">⬇ PDF</button><button class="s" data-a="renew" data-id="${r.id}">🔁 Renew</button><button class="d" data-a="del" data-id="${r.id}">🗑</button></div></div>`}).join(''):'<div class="hint">No certificates found.</div>';
 }
 $('#rl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const r=R.find(x=>x.id===b.dataset.id);if(!r)return;
  if(b.dataset.a==='open')openRec(r);
- if(b.dataset.a==='renew')renewFrom(r.data,r.id);
+ if(b.dataset.a==='renew')renewFrom(r.data,r.id,r.type||'a');
  if(b.dataset.a==='pdf'){openRec(r);await new Promise(x=>setTimeout(x,150));dlPdf()}
  if(b.dataset.a==='del'){if(b.dataset.sure){deleteDoc(doc(db,'records',r.id))}else{b.dataset.sure=1;b.textContent='Sure?'}}};
 $('#rf').onchange=renderRec;$('#rq').oninput=renderRec;
@@ -418,9 +421,9 @@ async function dlPdf(){try{msg('Creating PDF…');const c=await grab();const {js
 async function dlImg(){try{const c=await grab();const b=await new Promise(r=>c.toBlob(r,'image/png'));dlFile(fname('png'),b);msg('Image downloaded ✔')}catch(e){msg('Image failed.')}}
 $('#dlPdf').onclick=dlPdf;$('#dlImg').onclick=dlImg;
 $('#cp').onclick=async()=>{const t=$('#ct'),b=$('#cp');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}b.textContent='✔ Copied';setTimeout(()=>b.textContent='📋 Copy text',1800)};
-$('#bk').onclick=()=>{dlFile('certificate-backup-'+today()+'.json',new Blob([JSON.stringify({settings:{branches:S.branches,opts:S.opts,qs:S.qs,tn:S.tn},records:R})],{type:'application/json'}));msg('Backup downloaded ✔')};
+$('#bk').onclick=()=>{dlFile('certificate-backup-'+today()+'.json',new Blob([JSON.stringify({settings:{branches:S.BR.a,branchesB:S.BR.b,opts:S.opts,qs:S.qs,qb:S.qb,tn:S.tn},records:R})],{type:'application/json'}));msg('Backup downloaded ✔')};
 $('#rs').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const j=JSON.parse(r.result);
- if(j.settings&&j.settings.branches){S.branches=j.settings.branches;S.opts=j.settings.opts||S.opts;S.qs=j.settings.qs||S.qs;S.tn=j.settings.tn||S.tn}
+ if(j.settings&&j.settings.branches){S.BR.a=j.settings.branches;if(j.settings.branchesB)S.BR.b=j.settings.branchesB;S.branches=S.BR[S.type];S.qb=j.settings.qb||S.qb;S.opts=j.settings.opts||S.opts;S.qs=j.settings.qs||S.qs;S.tn=j.settings.tn||S.tn}
  for(const x of (j.records||[]))await setDoc(doc(db,'records',x.id),x);
  buildDL();loadAll();save();msg('Restore complete ✔')}catch(x){msg('Restore failed: '+(x.message||'invalid file'))}};r.readAsText(f)};
 
@@ -429,14 +432,15 @@ let unsubs=[];
 function startSync(){
  unsubs.push(onSnapshot(doc(db,'settings','main'),snap=>{
   if(!snap.exists()){lastS='';flush();return}
-  if(tmr)return;const d=snap.data(),o=JSON.stringify({opts:d.opts,qs:d.qs,tn:d.tn});if(o===lastS)return;
-  lastS=o;S.opts=d.opts||S.opts;S.qs=d.qs||S.qs;S.tn=d.tn||S.tn;fillTypes(true);buildDL();fillFx();fillSet();render()}));
- unsubs.push(onSnapshot(collection(db,'branches'),snap=>{
-  if(snap.empty){lastB=[];flush();return}
+  if(tmr)return;const d=snap.data(),o=JSON.stringify({opts:d.opts,qs:d.qs,qb:d.qb,tn:d.tn});if(o===lastS)return;
+  lastS=o;S.opts=d.opts||S.opts;S.qs=d.qs||S.qs;S.qb=d.qb||S.qb;S.tn=d.tn||S.tn;fillTypes(true);buildDL();fillFx();fillSet();render()}));
+ [['a','branches'],['b','branchesB']].forEach(([t,c])=>unsubs.push(onSnapshot(collection(db,c),snap=>{
+  if(snap.empty){lastB[t]=[];flush();return}
   if(tmr)return;
   const arr=snap.docs.sort((a,b)=>a.id.localeCompare(b.id)).map(x=>({...defBranches[0],...x.data()}));
-  const j=JSON.stringify(arr);if(j===JSON.stringify(S.branches))return;
-  S.branches=arr;lastB=arr.map(x=>JSON.stringify(x));if(S.active>=arr.length)S.active=0;fillBranchSel();fillSet();render()}));
+  const j=JSON.stringify(arr);if(j===JSON.stringify(S.BR[t]))return;
+  S.BR[t]=arr;lastB[t]=arr.map(x=>JSON.stringify(x));
+  if(S.type===t){S.branches=arr;if(S.active>=arr.length)S.active=0;fillBranchSel();fillSet()}render()})));
  unsubs.push(onSnapshot(collection(db,'records'),snap=>{
   R=snap.docs.map(x=>x.data());updTab();if($('#vRec').style.display==='block')renderRec()}));
 }
