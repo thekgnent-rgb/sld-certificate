@@ -106,7 +106,7 @@ button.d{background:var(--er)}
   <label>Phone / email line</label><input id="bCon"><div id="bJurW"><label>Court jurisdiction city (Type 2 terms)</label><input id="bJur"></div>
   <label>Service point name (shown at center of certificate)</label><input id="bSp">
   <label>Logo (for this branch)</label><input type="file" accept="image/*" id="bLogo">
-  <label>Logo size: <span id="lhV"></span> px</label><input type="range" id="lh" min="40" max="220"><label>Logo size – Type 2: <span id="lh2V"></span> px</label><input type="range" id="lh2" min="20" max="110">
+  <label>Logo size: <span id="lhV"></span> px</label><input type="range" id="lh" min="40" max="220">
   <button class="s" id="rmLogo" style="margin-top:6px">Remove logo</button>
   <label>Stamp / signature (optional)</label><input type="file" accept="image/*" id="bStamp">
   <label>Stamp size: <span id="shV"></span> px</label><input type="range" id="sh" min="30" max="200">
@@ -130,7 +130,7 @@ button.d{background:var(--er)}
  <div class="row"><div><label>Sr. No.</label><input data-k="sr"></div><div><label>Renewal date</label><input type="date" id="ren"></div></div>
  <div class="row"><div><label>Next fitment date</label><input type="date" id="nxt"></div><div><label>Next renewal date</label><input type="date" id="nrn"></div></div>
 
- <h3>Speed governor</h3>
+ <h3 id="hSg">Speed governor</h3>
  <div class="row"><div><label>Governor no.</label><input data-k="sg"></div><div><label>Manufacture name</label><input data-k="mf"></div></div>
  <label>Governor type</label><input data-k="gt">
  <div class="row"><div><label>Type approval no.</label><input data-k="ta"></div><div><label>Test report no.</label><input data-k="tr"></div></div>
@@ -210,18 +210,22 @@ const addYear=v=>{const d=new Date(v+'T00:00:00');d.setFullYear(d.getFullYear()+
 function ph(name){const t=(name||'LOGO').split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase();
  return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="260" height="90"><rect width="260" height="90" rx="10" fill="#0b3d6b"/><text x="130" y="58" font-family="Arial" font-weight="700" font-size="40" fill="#fff" text-anchor="middle">'+t+'</text></svg>')}
 
-const FX={mf:'Manufacture name',gt:'Governor type',ta:'Type approval no.',tr:'Test report no.',cop:'COP no.',copd:'COP date/validity',ag:'Test agency',sp:'Set speed',vm:'Vehicle model',vmk:'Vehicle make',sld:'SLD condition',gear:'Gear sensor condition',wir:'Wiring condition',tech:'Technician name'};
+const FXA={mf:'Manufacture name',gt:'Governor type',ta:'Type approval no.',tr:'Test report no.',cop:'COP no.',copd:'COP date/validity',ag:'Test agency',sp:'Set speed',vm:'Vehicle model',vmk:'Vehicle make',sld:'SLD condition',gear:'Gear sensor condition',wir:'Wiring condition',tech:'Technician name'};
+const FXB={pl:'Place',vmk:'Vehicle make',vm:'Vehicle model',my:'Manufacture year',ta:'Tac number',tr:'Test report no.',sp:'Set speed',dn:'Dealer name',da:'Dealer address',sm:'SLD model',st:'SLD type'};
+const FX={...FXA,...FXB},FXT=()=>S.type==='b'?FXB:FXA;
 const seedOpts={mf:['Grl Engineers'],ta:['CC1763'],tr:['CT0VM0930'],cop:['CC0BP5060'],copd:['31 Mar 2027'],ag:['ICAT'],sp:['60','80'],vm:['MAHINDRA BOLERO PICKUP'],vmk:['MAHINDRA'],sld:['OK','NOT OK'],gear:['OK','NOT OK'],wir:['OK','NOT OK'],tech:['HO']};
+const seedB={pl:['Maharashtra'],vmk:['TATA'],vm:['TATA LPK 2518'],ta:['CE0103'],tr:['MICR'],sp:['60','80'],sm:['MASL-A1050'],st:['Fuel Type']};
 const defBranches=[
  {name:'Your Brand – Branch 1',addr:'Branch 1 address, City, State – PIN',con:'+91 00000-00000, email@yourbrand.com',sp:'',logo:'',stamp:'',lh:100,sh:80},
  {name:'Your Brand – Branch 2',addr:'Branch 2 address, City, State – PIN',con:'+91 00000-00000, branch2@yourbrand.com',sp:'',logo:'',stamp:'',lh:100,sh:80}];
 const blank=()=>({sr:'',ren:today(),nxt:addYear(today()),nrn:addYear(today()),sg:'',mf:'',gt:'',ta:'',tr:'',cop:'',copd:'',ag:'',sp:'60',seal:'',vm:'',vmk:'',reg:'',ch:'',en:'',cn:'',ph:'',ad:'',sld:'',gear:'',wir:'',rem:'',tech:'',rnw:'',pl:'',rd:'',my:'',ee:'',dn:'',da:'',sm:'',st:'',inv:'',invd:''});
 const sampleB={rnw:'RNW/2026-2027/MH0840815',pl:'Maharashtra',ren:'2026-11-30',nrn:'2027-11-29',sg:'CE01030097079',reg:'MH08W8135',vm:'TATA LPK 2518',vmk:'TATA',en:'57835',ch:'00756',rd:'2015-30-04',my:'2015',cn:'SUDARSHAN ENTERPRISES',ph:'9552896948',ad:'RATNAGIRI',dn:'K G N ENTERPRISES',da:'kgn enterprises ratnagiri',sm:'MASL-A1050',ta:'CE0103',st:'Fuel Type',tr:'MICR',inv:'2026-3078',invd:'24-06-2022',sp:'60'};
 const sample={sr:'974431807',ren:'2026-12-06',nxt:'2027-12-05',nrn:'2027-12-05',sg:'210360566',mf:'Grl Engineers',gt:'',ta:'CC1763',tr:'CT0VM0930',cop:'CC0BP5060',copd:'31 Mar 2027',ag:'ICAT',sp:'60',seal:'3GBT077577',vm:'MAHINDRA BOLERO PICKUP',vmk:'MAHINDRA',reg:'MH08W5655',ch:'11666',en:'63076',cn:'SHANTADURGA GAS',ph:'8788484974',ad:'RATNAGIRI',sld:'',gear:'',wir:'',rem:'',tech:'HO'};
-let S={branches:defBranches,active:0,qr:'',qs:100,data:blank(),opts:seedOpts,cur:null,qb:113,st:{},type:'a',tn:{a:'Type 1 – Re-Calibration',b:'Type 2 – AMC Renewal'}};
+let S={branches:defBranches,active:0,qr:'',qs:100,data:blank(),opts:seedOpts,ob:seedB,cur:null,qb:113,st:{},type:'a',tn:{a:'Type 1 – Re-Calibration',b:'Type 2 – AMC Renewal'}};
 let R=[];
 try{const r=localStorage.getItem('cert-draft');if(r){const p=JSON.parse(r);S.type=p.type||'a';S.st=p.st||{a:{data:p.data,qr:p.qr||'',cur:p.cur||null,of:p.of||'',active:p.active||0}};S.qb=p.qb||113;const x=S.st[S.type]||{};S.data={...blank(),...x.data};S.qr=x.qr||'';S.cur=x.cur||null;S.of=x.of||'';S.active=x.active||0}}catch(e){}
-S.opts=S.opts||seedOpts;S.qs=S.qs||100;S.data={...blank(),...S.data};S.BR={a:S.branches,b:JSON.parse(JSON.stringify(defBranches))};S.branches=S.BR[S.type];[...S.BR.a,...S.BR.b].forEach(b=>{b.lh=b.lh||100;b.sh=b.sh||80;b.sp=b.sp||''});
+S.opts=S.opts||seedOpts;S.ob=S.ob||seedB;S.qs=S.qs||100;S.data={...blank(),...S.data};S.BR={a:S.branches,b:JSON.parse(JSON.stringify(defBranches)).map(x=>({...x,lh:45}))};S.branches=S.BR[S.type];[...S.BR.a,...S.BR.b].forEach(b=>{b.lh=b.lh||100;b.sh=b.sh||80;b.sp=b.sp||''});
+const O=()=>S.type==='b'?S.ob:S.opts;
 const Q=()=>S.type==='b'?S.qb:S.qs,setQ=v=>{if(S.type==='b')S.qb=v;else S.qs=v};
 function stash(){S.st[S.type]={data:S.data,qr:S.qr,cur:S.cur,of:S.of,active:S.active}}
 function setType(t){if(t===S.type)return;stash();S.type=t;const x=S.st[t]||{};S.data={...blank(),...x.data};S.qr=x.qr||'';S.cur=x.cur||null;S.of=x.of||'';S.active=x.active||0;S.branches=S.BR[t]}
@@ -231,7 +235,7 @@ function save(){try{stash();localStorage.setItem('cert-draft',JSON.stringify({st
  if(!configured)return;clearTimeout(tmr);tmr=setTimeout(flush,900)}
 async function flush(){tmr=null;try{
  for(const t of ['a','b'])for(let i=0;i<S.BR[t].length;i++){const j=JSON.stringify(S.BR[t][i]);if(j!==lastB[t][i]){if(j.length>900000){msg('Logo/stamp is too large – use a smaller image.');continue}await setDoc(doc(db,t==='a'?'branches':'branchesB','b'+i),S.BR[t][i]);lastB[t][i]=j}}
- const o=JSON.stringify({opts:S.opts,qs:S.qs,qb:S.qb,tn:S.tn});if(o!==lastS){await setDoc(doc(db,'settings','main'),{opts:S.opts,qs:S.qs,qb:S.qb,tn:S.tn});lastS=o}
+ const o=JSON.stringify({opts:S.opts,ob:S.ob,qs:S.qs,qb:S.qb,tn:S.tn});if(o!==lastS){await setDoc(doc(db,'settings','main'),{opts:S.opts,ob:S.ob,qs:S.qs,qb:S.qb,tn:S.tn});lastS=o}
  }catch(e){msg('Cloud save error: '+(e.message||e))}}
 const B=()=>S.branches[S.active];
 
@@ -295,7 +299,7 @@ function renderB(d,b,lh,qs){
  const kv=(lx,vx,y,l,v)=>T(lx,y,l,'l')+T(vx,y+0.9,esc(v),'v');
  const R4=(tops,lx,vx,rx,rvx,a)=>a.map((r,i)=>(r[0]?kv(lx,vx,tops[i],r[0],r[1]):'')+(r[2]?kv(rx,rvx,tops[i],r[2],r[3]):'')).join('');
  const wm='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="230" height="120"><text x="20" y="80" transform="rotate(-22 115 60)" font-family="Arial" font-size="15" fill="#8899aa" fill-opacity=".18">${esc(b.name)}</text></svg>`).replace(/'/g,'%27');
- const lh2=b.lh2||45,qw=qs*0.75,qx=439.55-qw,C='left:0;width:479pt;text-align:center;';
+ const lh2=lh,qw=qs*0.75,qx=439.55-qw,C='left:0;width:479pt;text-align:center;';
  $('#cert').innerHTML=`<div class="mb" style='background-image:url("${wm}")'>
  <img style="left:6pt;top:${54.5-lh2*0.75}pt;height:${lh2}px;max-width:150pt" src="${b.logo||ph(b.name)}" alt="">
  ${T(0,16.5,'Customer Copy','',C+'font-size:11.7pt')}
@@ -325,20 +329,20 @@ function renderB(d,b,lh,qs){
  </div>`}
 function upText(d,b){const U=x=>String(x||'').toUpperCase();
  $('#ct').value=`${S.type==='b'?U(b.name):U(d.mf)}/SLD NO-${U(d.sg)}, DATE OF RENEWAL- ${fmt(d.ren)}, NEXT RENEWAL DATE- ${fmt(d.nrn)}, MAKE- ${U(d.vmk)}, MODEL- ${U(d.vm)}, SET SPEED- ${d.sp||''}, VEHICLE REGISTRATION NO- ${U(d.reg)}, ENGINE NO- ${U(d.en)}, CHASSIS NO- ${U(d.ch)}, CUSTOMER NAME- ${U(d.cn)}, MOBILE- ${d.ph||''}, DEALER NAME- ${U(S.type==='b'&&d.dn?d.dn:(b.sp||b.name))}`}
-function buildDL(){$('#dls').innerHTML=Object.keys(FX).map(k=>`<datalist id="dl-${k}">${(S.opts[k]||[]).map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`).join('')}
+function buildDL(){$('#dls').innerHTML=Object.keys(FXT()).map(k=>`<datalist id="dl-${k}">${(O()[k]||[]).map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`).join('')}
 function fillBranchSel(){const s=$('#branch');s.innerHTML=S.branches.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');s.value=S.active}
 function fillSet(){const b=B();$('#bName').value=b.name;$('#bAddr').value=b.addr;$('#bCon').value=b.con;$('#bSp').value=b.sp||'';$('#bJur').value=b.jur||'Delhi';
- $('#lh2').value=b.lh2||45;$('#lh2V').textContent=b.lh2||45;$('#lh').value=b.lh;$('#lhV').textContent=b.lh;$('#sh').value=b.sh;$('#shV').textContent=b.sh;$('#qs').value=Q();$('#qsV').textContent=Q()}
+ $('#lh').min=S.type==='b'?20:40;$('#lh').max=S.type==='b'?110:220;$('#lh').value=b.lh;$('#lhV').textContent=b.lh;$('#sh').value=b.sh;$('#shV').textContent=b.sh;$('#qs').value=Q();$('#qsV').textContent=Q()}
 function fillForm(){document.querySelectorAll('[data-k]').forEach(i=>i.value=S.data[i.dataset.k]||'');$('#ren').value=S.data.ren;$('#nxt').value=S.data.nxt;$('#nrn').value=S.data.nrn}
-function fillFx(){const k=$('#fxSel').value;$('#fxTa').value=(S.opts[k]||[]).join('\n')}
+function fillFx(){const k=$('#fxSel').value;$('#fxTa').value=(O()[k]||[]).join('\n')}
 function refresh(){save();render()}
 const AO=['sr','mf','gt','cop','copd','ag','seal','sld','gear','wir','rem','tech'];
 const wrapOf=i=>{const p=i.parentElement;return p.parentElement.classList.contains('row')?[p]:[i,i.previousElementSibling]};
 function fillTypes(keep){$('#ctype').innerHTML=['a','b'].map(k=>`<option value="${k}">${esc(S.tn[k])}</option>`).join('');$('#ctype').value=S.type;if(!keep)['a','b'].forEach(k=>$('#tn_'+k).value=S.tn[k])}
 function applyType(){const b=S.type==='b';
  document.querySelectorAll('[data-k]').forEach(i=>{if(AO.includes(i.dataset.k))wrapOf(i).forEach(e=>e.style.display=b?'none':'')});
- $('#nxt').parentElement.style.display=b?'none':'';$('#hChk').style.display=b?'none':'';$('#bx').style.display=b?'block':'none';$('#bJurW').style.display=b?'':'none'}
-function loadAll(){fillBranchSel();fillSet();fillForm();fillTypes();applyType();render()}
+ $('#nxt').parentElement.style.display=b?'none':'';$('#hChk').style.display=b?'none':'';$('#bx').style.display=b?'block':'none';$('#bJurW').style.display=b?'':'none';$('#bSp').style.display=$('#bSp').previousElementSibling.style.display=b?'none':'';$('#hSg').textContent=b?'Speed limiter':'Speed governor'}
+function loadAll(){buildDL();fillFxSel();fillBranchSel();fillSet();fillForm();fillTypes();applyType();render()}
 $('#ctype').onchange=e=>{setType(e.target.value);loadAll();save()};
 $('#togTn').onclick=()=>{const s=$('#tnb');s.style.display=s.style.display==='block'?'none':'block'};
 ['a','b'].forEach(k=>$('#tn_'+k).oninput=e=>{S.tn[k]=e.target.value;fillTypes(true);refresh()});
@@ -354,14 +358,13 @@ $('#bStamp').onchange=e=>{const f=e.target.files[0];if(f)shrink(f,500,u=>{B().st
 $('#rmLogo').onclick=()=>{B().logo='';refresh()};
 $('#rmStamp').onclick=()=>{B().stamp='';refresh()};
 $('#lh').oninput=e=>{B().lh=+e.target.value;$('#lhV').textContent=e.target.value;refresh()};
-$('#lh2').oninput=e=>{B().lh2=+e.target.value;$('#lh2V').textContent=e.target.value;refresh()};
 $('#sh').oninput=e=>{B().sh=+e.target.value;$('#shV').textContent=e.target.value;refresh()};
 $('#qs').oninput=e=>{setQ(+e.target.value);$('#qsV').textContent=e.target.value;refresh()};
 $('#qr').onchange=e=>{const f=e.target.files[0];if(f)shrink(f,400,u=>{S.qr=u;refresh()})};
 $('#rmQr').onclick=()=>{S.qr='';$('#qr').value='';refresh()};
-$('#fxSel').innerHTML=Object.entries(FX).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+function fillFxSel(){$('#fxSel').innerHTML=Object.entries(FXT()).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');fillFx()}
 $('#fxSel').onchange=fillFx;
-$('#fxTa').oninput=e=>{S.opts[$('#fxSel').value]=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);buildDL();save()};
+$('#fxTa').oninput=e=>{O()[$('#fxSel').value]=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);buildDL();save()};
 
 /* form */
 document.querySelectorAll('[data-k]').forEach(i=>{if(FX[i.dataset.k])i.setAttribute('list','dl-'+i.dataset.k);i.oninput=e=>{S.data[i.dataset.k]=e.target.value;refresh()}});
@@ -421,9 +424,9 @@ async function dlPdf(){try{msg('Creating PDF…');const c=await grab();const {js
 async function dlImg(){try{const c=await grab();const b=await new Promise(r=>c.toBlob(r,'image/png'));dlFile(fname('png'),b);msg('Image downloaded ✔')}catch(e){msg('Image failed.')}}
 $('#dlPdf').onclick=dlPdf;$('#dlImg').onclick=dlImg;
 $('#cp').onclick=async()=>{const t=$('#ct'),b=$('#cp');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}b.textContent='✔ Copied';setTimeout(()=>b.textContent='📋 Copy text',1800)};
-$('#bk').onclick=()=>{dlFile('certificate-backup-'+today()+'.json',new Blob([JSON.stringify({settings:{branches:S.BR.a,branchesB:S.BR.b,opts:S.opts,qs:S.qs,qb:S.qb,tn:S.tn},records:R})],{type:'application/json'}));msg('Backup downloaded ✔')};
+$('#bk').onclick=()=>{dlFile('certificate-backup-'+today()+'.json',new Blob([JSON.stringify({settings:{branches:S.BR.a,branchesB:S.BR.b,opts:S.opts,ob:S.ob,qs:S.qs,qb:S.qb,tn:S.tn},records:R})],{type:'application/json'}));msg('Backup downloaded ✔')};
 $('#rs').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const j=JSON.parse(r.result);
- if(j.settings&&j.settings.branches){S.BR.a=j.settings.branches;if(j.settings.branchesB)S.BR.b=j.settings.branchesB;S.branches=S.BR[S.type];S.qb=j.settings.qb||S.qb;S.opts=j.settings.opts||S.opts;S.qs=j.settings.qs||S.qs;S.tn=j.settings.tn||S.tn}
+ if(j.settings&&j.settings.branches){S.BR.a=j.settings.branches;if(j.settings.branchesB)S.BR.b=j.settings.branchesB;S.branches=S.BR[S.type];S.qb=j.settings.qb||S.qb;S.ob=j.settings.ob||S.ob;S.opts=j.settings.opts||S.opts;S.qs=j.settings.qs||S.qs;S.tn=j.settings.tn||S.tn}
  for(const x of (j.records||[]))await setDoc(doc(db,'records',x.id),x);
  buildDL();loadAll();save();msg('Restore complete ✔')}catch(x){msg('Restore failed: '+(x.message||'invalid file'))}};r.readAsText(f)};
 
@@ -432,8 +435,8 @@ let unsubs=[];
 function startSync(){
  unsubs.push(onSnapshot(doc(db,'settings','main'),snap=>{
   if(!snap.exists()){lastS='';flush();return}
-  if(tmr)return;const d=snap.data(),o=JSON.stringify({opts:d.opts,qs:d.qs,qb:d.qb,tn:d.tn});if(o===lastS)return;
-  lastS=o;S.opts=d.opts||S.opts;S.qs=d.qs||S.qs;S.qb=d.qb||S.qb;S.tn=d.tn||S.tn;fillTypes(true);buildDL();fillFx();fillSet();render()}));
+  if(tmr)return;const d=snap.data(),o=JSON.stringify({opts:d.opts,ob:d.ob,qs:d.qs,qb:d.qb,tn:d.tn});if(o===lastS)return;
+  lastS=o;S.opts=d.opts||S.opts;S.qs=d.qs||S.qs;S.qb=d.qb||S.qb;S.ob=d.ob||S.ob;S.tn=d.tn||S.tn;fillTypes(true);buildDL();fillFx();fillSet();render()}));
  [['a','branches'],['b','branchesB']].forEach(([t,c])=>unsubs.push(onSnapshot(collection(db,c),snap=>{
   if(snap.empty){lastB[t]=[];flush();return}
   if(tmr)return;
