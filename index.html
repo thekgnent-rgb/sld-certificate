@@ -55,6 +55,13 @@ button.d{background:var(--er)}
 .ft>div{flex:1}.ft{position:relative}#cert>*{flex-shrink:0}.ft .sp{position:absolute;left:71%;bottom:0;transform:translateX(-50%);text-align:center}.ft .sp img{display:block;margin:0 auto;object-fit:contain}.ft .m{text-align:center}.ft .m big{display:block;font-size:22px;margin-bottom:8px}.ft .m img{display:block;margin:0 auto 6px;object-fit:contain}.ft .r{text-align:right}.ft .r big{display:block;font-size:17px;margin-bottom:34px}
 .lg{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .lg .panel{width:340px}
+#cert.b{display:block;padding:0;position:relative;overflow:hidden;font-family:Arial,Helvetica,sans-serif}
+.mb{position:absolute;left:58.15pt;top:43.6pt;width:479pt;height:621.15pt;border:.75pt solid #02002e;overflow:hidden}
+.mb .t{position:absolute;line-height:1;white-space:nowrap;color:#000}
+.mb .h{font-size:8.5pt;font-weight:700}.mb .l{font-size:8pt}.mb .v{font-size:6.5pt}
+.mb .w{white-space:normal}.mb .ln{position:absolute;left:0;width:479pt;height:.5pt;background:#b2b2b2}
+.mb img{position:absolute;object-fit:contain}
+.mb .qp{position:absolute;border:1px dashed #999;display:flex;align-items:center;justify-content:center;color:#999;font-size:9px}
 @media print{
  body{background:#fff}.lg,.panel,.noprint,.tabs,#vRec{display:none!important}
  .wrap{padding:0}.prev{overflow:visible}#cert{box-shadow:none;margin:0}
@@ -75,6 +82,9 @@ button.d{background:var(--er)}
 
 <div id="vCert" class="wrap">
 <div class="panel noprint">
+ <label>Certificate type</label><select id="ctype"></select>
+ <button class="s" id="togTn" style="margin:6px 0 10px;width:100%">✏ Rename certificate types</button>
+ <div id="tnb" class="sub"><label>Name of type 1</label><input id="tn_a"><label>Name of type 2</label><input id="tn_b"></div>
  <div class="acts">
   <button id="save">💾 Save</button>
   <button id="dlPdf">⬇ PDF</button>
@@ -93,10 +103,10 @@ button.d{background:var(--er)}
  <div id="set" class="sub">
   <label>Brand / company name</label><input id="bName">
   <label>Address line</label><input id="bAddr">
-  <label>Phone / email line</label><input id="bCon">
+  <label>Phone / email line</label><input id="bCon"><div id="bJurW"><label>Court jurisdiction city (Type 2 terms)</label><input id="bJur"></div>
   <label>Service point name (shown at center of certificate)</label><input id="bSp">
   <label>Logo (for this branch)</label><input type="file" accept="image/*" id="bLogo">
-  <label>Logo size: <span id="lhV"></span> px</label><input type="range" id="lh" min="40" max="220">
+  <label>Logo size: <span id="lhV"></span> px</label><input type="range" id="lh" min="40" max="220"><label>Logo size – Type 2: <span id="lh2V"></span> px</label><input type="range" id="lh2" min="20" max="110">
   <button class="s" id="rmLogo" style="margin-top:6px">Remove logo</button>
   <label>Stamp / signature (optional)</label><input type="file" accept="image/*" id="bStamp">
   <label>Stamp size: <span id="shV"></span> px</label><input type="range" id="sh" min="30" max="200">
@@ -134,13 +144,23 @@ button.d{background:var(--er)}
  <label>Customer name</label><input data-k="cn">
  <div class="row"><div><label>Contact no.</label><input data-k="ph"></div><div><label>Address</label><input data-k="ad"></div></div>
 
- <h3>SLD check report</h3>
+ <h3 id="hChk">SLD check report</h3>
  <label>SLD condition</label><input data-k="sld">
  <label>Gear sensor condition</label><input data-k="gear">
  <label>Wiring condition</label><input data-k="wir">
  <label>Remark</label><input data-k="rem">
  <label>Technician name</label><input data-k="tech">
 
+ <div id="bx" style="display:none">
+ <h3>Type 2 – extra details</h3>
+ <button class="s" id="smp" style="width:100%">Fill sample data</button>
+ <label>RNW / certificate no. (shown under QR)</label><input data-k="rnw">
+ <div class="row"><div><label>Place</label><input data-k="pl"></div><div><label>Registration date</label><input data-k="rd"></div></div>
+ <div class="row"><div><label>Manufacture year</label><input data-k="my"></div><div><label>Owner email</label><input data-k="ee"></div></div>
+ <div class="row"><div><label>Dealer name</label><input data-k="dn"></div><div><label>Dealer address</label><input data-k="da"></div></div>
+ <div class="row"><div><label>SLD model</label><input data-k="sm"></div><div><label>SLD type</label><input data-k="st"></div></div>
+ <div class="row"><div><label>Invoice no.</label><input data-k="inv"></div><div><label>Invoice date</label><input data-k="invd"></div></div>
+ </div>
  <h3>Copy text</h3>
  <textarea id="ct" rows="7" readonly></textarea>
  <button id="cp" style="margin-top:6px;width:100%">📋 Copy text</button>
@@ -195,19 +215,20 @@ const seedOpts={mf:['Grl Engineers'],ta:['CC1763'],tr:['CT0VM0930'],cop:['CC0BP5
 const defBranches=[
  {name:'Your Brand – Branch 1',addr:'Branch 1 address, City, State – PIN',con:'+91 00000-00000, email@yourbrand.com',sp:'',logo:'',stamp:'',lh:100,sh:80},
  {name:'Your Brand – Branch 2',addr:'Branch 2 address, City, State – PIN',con:'+91 00000-00000, branch2@yourbrand.com',sp:'',logo:'',stamp:'',lh:100,sh:80}];
-const blank=()=>({sr:'',ren:today(),nxt:addYear(today()),nrn:addYear(today()),sg:'',mf:'',gt:'',ta:'',tr:'',cop:'',copd:'',ag:'',sp:'60',seal:'',vm:'',vmk:'',reg:'',ch:'',en:'',cn:'',ph:'',ad:'',sld:'',gear:'',wir:'',rem:'',tech:''});
+const blank=()=>({sr:'',ren:today(),nxt:addYear(today()),nrn:addYear(today()),sg:'',mf:'',gt:'',ta:'',tr:'',cop:'',copd:'',ag:'',sp:'60',seal:'',vm:'',vmk:'',reg:'',ch:'',en:'',cn:'',ph:'',ad:'',sld:'',gear:'',wir:'',rem:'',tech:'',rnw:'',pl:'',rd:'',my:'',ee:'',dn:'',da:'',sm:'',st:'',inv:'',invd:''});
+const sampleB={rnw:'RNW/2026-2027/MH0840815',pl:'Maharashtra',ren:'2026-11-30',nrn:'2027-11-29',sg:'CE01030097079',reg:'MH08W8135',vm:'TATA LPK 2518',vmk:'TATA',en:'57835',ch:'00756',rd:'2015-30-04',my:'2015',cn:'SUDARSHAN ENTERPRISES',ph:'9552896948',ad:'RATNAGIRI',dn:'K G N ENTERPRISES',da:'kgn enterprises ratnagiri',sm:'MASL-A1050',ta:'CE0103',st:'Fuel Type',tr:'MICR',inv:'2026-3078',invd:'24-06-2022',sp:'60'};
 const sample={sr:'974431807',ren:'2026-12-06',nxt:'2027-12-05',nrn:'2027-12-05',sg:'210360566',mf:'Grl Engineers',gt:'',ta:'CC1763',tr:'CT0VM0930',cop:'CC0BP5060',copd:'31 Mar 2027',ag:'ICAT',sp:'60',seal:'3GBT077577',vm:'MAHINDRA BOLERO PICKUP',vmk:'MAHINDRA',reg:'MH08W5655',ch:'11666',en:'63076',cn:'SHANTADURGA GAS',ph:'8788484974',ad:'RATNAGIRI',sld:'',gear:'',wir:'',rem:'',tech:'HO'};
-let S={branches:defBranches,active:0,qr:'',qs:100,data:blank(),opts:seedOpts,cur:null};
+let S={branches:defBranches,active:0,qr:'',qs:100,data:blank(),opts:seedOpts,cur:null,type:'a',tn:{a:'Type 1 – Re-Calibration',b:'Type 2 – AMC Renewal'}};
 let R=[];
-try{const r=localStorage.getItem('cert-draft');if(r){const p=JSON.parse(r);S.data={...blank(),...p.data};S.qr=p.qr||'';S.cur=p.cur||null;S.of=p.of||'';S.active=p.active||0}}catch(e){}
+try{const r=localStorage.getItem('cert-draft');if(r){const p=JSON.parse(r);S.data={...blank(),...p.data};S.qr=p.qr||'';S.cur=p.cur||null;S.of=p.of||'';S.active=p.active||0;S.type=p.type||'a'}}catch(e){}
 S.opts=S.opts||seedOpts;S.qs=S.qs||100;S.data={...blank(),...S.data};S.branches.forEach(b=>{b.lh=b.lh||100;b.sh=b.sh||80;b.sp=b.sp||''});
 const msg=t=>{$('#msg').textContent=t;$('#msg2').textContent=t};
 let tmr=null,lastB=[],lastS='';
-function save(){try{localStorage.setItem('cert-draft',JSON.stringify({data:S.data,qr:S.qr,cur:S.cur,of:S.of,active:S.active}))}catch(e){}
+function save(){try{localStorage.setItem('cert-draft',JSON.stringify({data:S.data,qr:S.qr,cur:S.cur,of:S.of,active:S.active,type:S.type}))}catch(e){}
  if(!configured)return;clearTimeout(tmr);tmr=setTimeout(flush,900)}
 async function flush(){tmr=null;try{
  for(let i=0;i<S.branches.length;i++){const j=JSON.stringify(S.branches[i]);if(j!==lastB[i]){if(j.length>900000){msg('Logo/stamp is too large – use a smaller image.');continue}await setDoc(doc(db,'branches','b'+i),S.branches[i]);lastB[i]=j}}
- const o=JSON.stringify({opts:S.opts,qs:S.qs});if(o!==lastS){await setDoc(doc(db,'settings','main'),{opts:S.opts,qs:S.qs});lastS=o}
+ const o=JSON.stringify({opts:S.opts,qs:S.qs,tn:S.tn});if(o!==lastS){await setDoc(doc(db,'settings','main'),{opts:S.opts,qs:S.qs,tn:S.tn});lastS=o}
  }catch(e){msg('Cloud save error: '+(e.message||e))}}
 const B=()=>S.branches[S.active];
 
@@ -216,7 +237,7 @@ function shrink(file,max,cb){const r=new FileReader();r.onload=()=>{const im=new
  c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/png'))};im.src=r.result};r.readAsDataURL(file)}
 
 function render(){
- const d=S.data,b=B(),lh=b.lh,qs=S.qs;upText(d,b);
+ const d=S.data,b=B(),lh=b.lh,qs=S.qs;upText(d,b);$('#cert').className=S.type;if(S.type==='b'){renderB(d,b,lh,qs);return}
  const row=(l,v,c)=>`<div${c?` class="${c}"`:''}><b>${l}</b><span>${esc(v)}</span></div>`;
  $('#cert').innerHTML=`
  <div class="hd" style="min-height:${Math.max(qs,lh)+38}px">
@@ -264,27 +285,73 @@ function render(){
  </div>`;
 }
 
+const f2=v=>{if(!v)return'';const[y,m,d]=v.split('-');return d+'-'+m+'-'+y};
+function renderB(d,b,lh,qs){
+ const U=x=>esc(String(x||'').toUpperCase());
+ const T=(x,y,t,c,st)=>`<div class="t ${c||''}" style="left:${x}pt;top:${y}pt;${st||''}">${t}</div>`;
+ const kv=(lx,vx,y,l,v)=>T(lx,y,l,'l')+T(vx,y+0.9,esc(v),'v');
+ const R4=(tops,lx,vx,rx,rvx,a)=>a.map((r,i)=>(r[0]?kv(lx,vx,tops[i],r[0],r[1]):'')+(r[2]?kv(rx,rvx,tops[i],r[2],r[3]):'')).join('');
+ const wm='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="230" height="120"><text x="20" y="80" transform="rotate(-22 115 60)" font-family="Arial" font-size="15" fill="#8899aa" fill-opacity=".18">${esc(b.name)}</text></svg>`).replace(/'/g,'%27');
+ const lh2=b.lh2||45,qw=qs*0.75,qx=439.55-qw,C='left:0;width:479pt;text-align:center;';
+ $('#cert').innerHTML=`<div class="mb" style='background-image:url("${wm}")'>
+ <img style="left:6pt;top:${54.5-lh2*0.75}pt;height:${lh2}px;max-width:150pt" src="${b.logo||ph(b.name)}" alt="">
+ ${T(0,16.5,'Customer Copy','',C+'font-size:11.7pt')}
+ ${T(0,52.5,esc(b.name),'',C+'font-size:11.7pt;font-weight:700')}
+ ${T(127,73.7,'Reg .Office: '+esc(b.addr)+'<br>'+esc(b.con),'w','width:225pt;text-align:center;font-size:8.5pt;line-height:10.2pt')}
+ ${T(7.65,58.1,'Place:- '+esc(d.pl)+'<br>Issue Date:- '+f2(d.ren)+'<br>Renewal Date:- '+f2(d.nrn),'','font-size:8.5pt;line-height:10.3pt')}
+ ${S.qr?`<img style="left:${qx}pt;top:7pt;width:${qs}px;height:${qs}px" src="${S.qr}" alt="QR">`:`<div class="qp" style="left:${qx}pt;top:7pt;width:${qs}px;height:${qs}px">QR here</div>`}
+ ${T(qx+qw/2-60,7+qw+4.3,esc(d.rnw),'','width:120pt;text-align:center;font-size:8.5pt')}
+ ${T(0,117.6,'RE-CALIBRATION/RENEWAL','',C+'font-size:8.9pt;font-weight:700')}
+ ${T(6.35,149.6,`THIS AGREEMENT MADE AT <b>${U(d.pl)}</b> DATED <b>${f2(d.ren)}</b> BETWEEN M/S ${U(b.name)} ,(FIRST PARTY) AND THE CUSTOMER MR.<b>${U(d.cn)}</b> ADDRESS <b>${U(d.ad)}</b> HEREINAFTER CALLED THE SECOND PARTY. THIS CONTRACT IS FOR REPAIR AND MAINTENANCE OF 1(ONE) UNIT OF SPEED LIMITER DEVICE NO.<b>${U(d.sg)}</b> INSTALLED IN VEHICLE NO. <b>${U(d.reg)}</b> THE CONTRACT IS FOR A PERIOD OF 12 MONTHS STARTING FROM <b>${f2(d.ren)}</b> TO <b>${f2(d.nrn)}</b>.`,'w','width:470pt;font-size:7.75pt;line-height:9.4pt')}
+ ${T(6.75,198.1,'VEHICLE DETIALS:-','h')}
+ ${R4([209.4,221.2,233.2,245.1],8.45,88.85,226.45,305.15,[['Registration No.:',d.reg,'Vehicle Model:',d.vm],['Engine Number:',d.en,'Vehicle Make:',d.vmk],['Registration Date:',d.rd,'Manufacture Year:',d.my],['Chassis Number:',d.ch]])}
+ ${T(6.75,266.5,'OWNER DETIALS:-','h')}
+ ${R4([278.1,289.6],8.45,88.85,224.55,305.15,[['Name Of Owner:',d.cn,'Contact Number:',d.ph],['Owner Address:',d.ad,'Email Id:',d.ee]])}
+ ${T(6.5,311.5,'DISTRIBUTOR/DEALER DETIALS:-','h')}
+ ${R4([323.2],8.05,88.55,224.45,304.85,[['Name Of Dealer:',d.dn,'Dealer Address:',d.da]])}
+ ${T(6.75,344.6,'SPEED LIMITER DETIALS:-','h')}
+ ${R4([356.6,368.5,380.6,392.4],8.45,97.05,242.15,334.85,[['Sld No.:',d.sg,'Sld Model:',d.sm],['Tac Number:',d.ta,'Sld Type:',d.st],['Test Report Number:',d.tr],['Invoice Number:',d.inv,'Invoice Date:',d.invd]])}
+ <div class="ln" style="top:419.9pt"></div>
+ ${T(6.45,427.4,`Customer Declaration:- I have checked &amp; assure that my vehicle is running at set speed ${esc(d.sp)} kmph( ± 2%), at<br>the time of sealing.`,'','font-size:8.5pt;line-height:10.3pt;font-weight:700')}
+ ${T(6.45,448.2,'On &amp; Behalf Of Customer (Signature)','','font-size:8.5pt')}
+ <div class="ln" style="top:475.65pt"></div>
+ ${T(6.45,482.5,`The Customer has agreed to undertake the said repair and maintenance under Terms and Condition mentioned below:-<br>• Spare parts are not covered under AMC agreement.<br>• In case of any dispute or differences the Hon’ble Courts of ${esc(b.jur||'Delhi')} shall have the exclusive jurisdiction for the purpose of adjudication of such disputes in accordance with the law.`,'w','width:470pt;font-size:8.5pt;line-height:10.2pt')}
+ ${b.stamp?`<img style="left:437.5pt;top:558pt;height:${b.sh}px;transform:translate(-50%,-50%);opacity:.9" src="${b.stamp}" alt="">`:''}
+ ${T(0,533.4,'Dealer','','left:327.8pt;width:200pt;text-align:center;font-size:8.5pt;font-weight:700;margin-left:-100pt;left:428pt')}
+ ${T(0,553.7,'(Authorised Signatory)','','width:200pt;text-align:center;font-size:8.5pt;margin-left:-100pt;left:428pt')}
+ </div>`}
 function upText(d,b){const U=x=>String(x||'').toUpperCase();
- $('#ct').value=`${U(d.mf)}/SLD NO-${U(d.sg)}, DATE OF RENEWAL- ${fmt(d.ren)}, NEXT RENEWAL DATE- ${fmt(d.nrn)}, MAKE- ${U(d.vmk)}, MODEL- ${U(d.vm)}, SET SPEED- ${d.sp||''}, VEHICLE REGISTRATION NO- ${U(d.reg)}, ENGINE NO- ${U(d.en)}, CHASSIS NO- ${U(d.ch)}, CUSTOMER NAME- ${U(d.cn)}, MOBILE- ${d.ph||''}, DEALER NAME- ${U(b.sp||b.name)}`}
+ $('#ct').value=`${S.type==='b'?U(b.name):U(d.mf)}/SLD NO-${U(d.sg)}, DATE OF RENEWAL- ${fmt(d.ren)}, NEXT RENEWAL DATE- ${fmt(d.nrn)}, MAKE- ${U(d.vmk)}, MODEL- ${U(d.vm)}, SET SPEED- ${d.sp||''}, VEHICLE REGISTRATION NO- ${U(d.reg)}, ENGINE NO- ${U(d.en)}, CHASSIS NO- ${U(d.ch)}, CUSTOMER NAME- ${U(d.cn)}, MOBILE- ${d.ph||''}, DEALER NAME- ${U(S.type==='b'&&d.dn?d.dn:(b.sp||b.name))}`}
 function buildDL(){$('#dls').innerHTML=Object.keys(FX).map(k=>`<datalist id="dl-${k}">${(S.opts[k]||[]).map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`).join('')}
 function fillBranchSel(){const s=$('#branch');s.innerHTML=S.branches.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');s.value=S.active}
-function fillSet(){const b=B();$('#bName').value=b.name;$('#bAddr').value=b.addr;$('#bCon').value=b.con;$('#bSp').value=b.sp||'';
- $('#lh').value=b.lh;$('#lhV').textContent=b.lh;$('#sh').value=b.sh;$('#shV').textContent=b.sh;$('#qs').value=S.qs;$('#qsV').textContent=S.qs}
+function fillSet(){const b=B();$('#bName').value=b.name;$('#bAddr').value=b.addr;$('#bCon').value=b.con;$('#bSp').value=b.sp||'';$('#bJur').value=b.jur||'Delhi';
+ $('#lh2').value=b.lh2||45;$('#lh2V').textContent=b.lh2||45;$('#lh').value=b.lh;$('#lhV').textContent=b.lh;$('#sh').value=b.sh;$('#shV').textContent=b.sh;$('#qs').value=S.qs;$('#qsV').textContent=S.qs}
 function fillForm(){document.querySelectorAll('[data-k]').forEach(i=>i.value=S.data[i.dataset.k]||'');$('#ren').value=S.data.ren;$('#nxt').value=S.data.nxt;$('#nrn').value=S.data.nrn}
 function fillFx(){const k=$('#fxSel').value;$('#fxTa').value=(S.opts[k]||[]).join('\n')}
 function refresh(){save();render()}
-function loadAll(){fillBranchSel();fillSet();fillForm();render()}
+const AO=['sr','mf','gt','cop','copd','ag','seal','sld','gear','wir','rem','tech'];
+const wrapOf=i=>{const p=i.parentElement;return p.parentElement.classList.contains('row')?[p]:[i,i.previousElementSibling]};
+function fillTypes(keep){$('#ctype').innerHTML=['a','b'].map(k=>`<option value="${k}">${esc(S.tn[k])}</option>`).join('');$('#ctype').value=S.type;if(!keep)['a','b'].forEach(k=>$('#tn_'+k).value=S.tn[k])}
+function applyType(){const b=S.type==='b';
+ document.querySelectorAll('[data-k]').forEach(i=>{if(AO.includes(i.dataset.k))wrapOf(i).forEach(e=>e.style.display=b?'none':'')});
+ $('#nxt').parentElement.style.display=b?'none':'';$('#hChk').style.display=b?'none':'';$('#bx').style.display=b?'block':'none';$('#bJurW').style.display=b?'':'none'}
+function loadAll(){fillBranchSel();fillSet();fillForm();fillTypes();applyType();render()}
+$('#ctype').onchange=e=>{S.type=e.target.value;applyType();refresh()};
+$('#togTn').onclick=()=>{const s=$('#tnb');s.style.display=s.style.display==='block'?'none':'block'};
+['a','b'].forEach(k=>$('#tn_'+k).oninput=e=>{S.tn[k]=e.target.value;fillTypes(true);refresh()});
+$('#smp').onclick=()=>{S.data={...blank(),...sampleB};fillForm();refresh()};
 
 /* branch + settings */
 $('#branch').onchange=e=>{S.active=+e.target.value;fillSet();refresh()};
 $('#togSet').onclick=()=>{const s=$('#set');s.style.display=s.style.display==='block'?'none':'block'};
 $('#togFx').onclick=()=>{const s=$('#fx');s.style.display=s.style.display==='block'?'none':'block'};
-[['#bName','name'],['#bAddr','addr'],['#bCon','con'],['#bSp','sp']].forEach(([id,k])=>$(id).oninput=e=>{B()[k]=e.target.value;if(k==='name')$('#branch').options[S.active].text=e.target.value;refresh()});
+[['#bName','name'],['#bAddr','addr'],['#bCon','con'],['#bSp','sp'],['#bJur','jur']].forEach(([id,k])=>$(id).oninput=e=>{B()[k]=e.target.value;if(k==='name')$('#branch').options[S.active].text=e.target.value;refresh()});
 $('#bLogo').onchange=e=>{const f=e.target.files[0];if(f)shrink(f,700,u=>{B().logo=u;refresh()})};
 $('#bStamp').onchange=e=>{const f=e.target.files[0];if(f)shrink(f,500,u=>{B().stamp=u;refresh()})};
 $('#rmLogo').onclick=()=>{B().logo='';refresh()};
 $('#rmStamp').onclick=()=>{B().stamp='';refresh()};
 $('#lh').oninput=e=>{B().lh=+e.target.value;$('#lhV').textContent=e.target.value;refresh()};
+$('#lh2').oninput=e=>{B().lh2=+e.target.value;$('#lh2V').textContent=e.target.value;refresh()};
 $('#sh').oninput=e=>{B().sh=+e.target.value;$('#shV').textContent=e.target.value;refresh()};
 $('#qs').oninput=e=>{S.qs=+e.target.value;$('#qsV').textContent=e.target.value;refresh()};
 $('#qr').onchange=e=>{const f=e.target.files[0];if(f)shrink(f,400,u=>{S.qr=u;refresh()})};
@@ -302,12 +369,12 @@ $('#nrn').onchange=e=>{S.data.nrn=e.target.value;refresh()};
 /* records */
 async function saveRec(){
  if(!S.data.reg){msg('Enter the Registration no. first.');return}
- const rec={id:S.cur||('r'+Date.now()),saved:Date.now(),branch:S.active,data:{...S.data},qr:S.qr,qs:S.qs,of:S.of||''};
+ const rec={id:S.cur||('r'+Date.now()),saved:Date.now(),branch:S.active,type:S.type,data:{...S.data},qr:S.qr,qs:S.qs,of:S.of||''};
  try{await setDoc(doc(db,'records',rec.id),rec);S.cur=rec.id;save();msg('Saved to cloud ✔ – '+S.data.reg+' will show in Records until '+fmt(S.data.nrn)+'.')}catch(e){msg('Save failed: '+(e.message||e))}
 }
-function openRec(r){S.data={...blank(),...r.data};S.qr=r.qr||'';S.qs=r.qs||100;if(S.branches[r.branch])S.active=r.branch;S.cur=r.id;S.of=r.of||'';loadAll();show('c')}
+function openRec(r){S.data={...blank(),...r.data};S.qr=r.qr||'';S.qs=r.qs||100;if(S.branches[r.branch])S.active=r.branch;S.cur=r.id;S.of=r.of||'';S.type=r.type||'a';loadAll();show('c')}
 function renewFrom(data,id){
- const t=today();S.data={...blank(),...data,ren:t,nxt:addYear(t),nrn:addYear(t),sr:'',seal:'',tr:'',copd:data.copd};
+ const t=today();S.data={...blank(),...data,ren:t,nxt:addYear(t),nrn:addYear(t),sr:'',rnw:'',seal:'',tr:'',copd:data.copd};
  S.qr='';S.cur=null;S.of=id||'';loadAll();show('c');
  msg('Renewal ready: previous details are loaded. Enter the new Sr. No., seal and QR, change anything else needed, then press Save.');
 }
@@ -325,7 +392,7 @@ function renderRec(){
  const f=$('#rf').value,q=$('#rq').value.toLowerCase();
  const list=R.filter(r=>{const s=status(r);return(f==='all'||(f==='act'?s.a:!s.a))&&(!q||[r.data.reg,r.data.cn,r.data.sr].join(' ').toLowerCase().includes(q))}).sort((a,b)=>b.saved-a.saved);
  $('#rl').innerHTML=list.length?list.map(r=>{const s=status(r),br=S.branches[r.branch];
-  return`<div class="rc"><div><b>${esc(r.data.reg)}</b> · ${esc(r.data.cn)}<div class="hint">${esc(br?br.name:'')} · Sr. ${esc(r.data.sr)} · ${fmt(r.data.ren)} → ${fmt(r.data.nrn)}</div><span class="chip ${s.c}">${s.t}</span></div>
+  return`<div class="rc"><div><b>${esc(r.data.reg)}</b> · ${esc(r.data.cn)}<div class="hint">${esc(br?br.name:'')} · ${esc(S.tn[r.type||'a'])} · Sr. ${esc(r.data.sr)} · ${fmt(r.data.ren)} → ${fmt(r.data.nrn)}</div><span class="chip ${s.c}">${s.t}</span></div>
   <div class="acts"><button class="s" data-a="open" data-id="${r.id}">Open</button><button data-a="pdf" data-id="${r.id}">⬇ PDF</button><button class="s" data-a="renew" data-id="${r.id}">🔁 Renew</button><button class="d" data-a="del" data-id="${r.id}">🗑</button></div></div>`}).join(''):'<div class="hint">No certificates found.</div>';
 }
 $('#rl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const r=R.find(x=>x.id===b.dataset.id);if(!r)return;
@@ -351,9 +418,9 @@ async function dlPdf(){try{msg('Creating PDF…');const c=await grab();const {js
 async function dlImg(){try{const c=await grab();const b=await new Promise(r=>c.toBlob(r,'image/png'));dlFile(fname('png'),b);msg('Image downloaded ✔')}catch(e){msg('Image failed.')}}
 $('#dlPdf').onclick=dlPdf;$('#dlImg').onclick=dlImg;
 $('#cp').onclick=async()=>{const t=$('#ct'),b=$('#cp');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}b.textContent='✔ Copied';setTimeout(()=>b.textContent='📋 Copy text',1800)};
-$('#bk').onclick=()=>{dlFile('certificate-backup-'+today()+'.json',new Blob([JSON.stringify({settings:{branches:S.branches,opts:S.opts,qs:S.qs},records:R})],{type:'application/json'}));msg('Backup downloaded ✔')};
+$('#bk').onclick=()=>{dlFile('certificate-backup-'+today()+'.json',new Blob([JSON.stringify({settings:{branches:S.branches,opts:S.opts,qs:S.qs,tn:S.tn},records:R})],{type:'application/json'}));msg('Backup downloaded ✔')};
 $('#rs').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const j=JSON.parse(r.result);
- if(j.settings&&j.settings.branches){S.branches=j.settings.branches;S.opts=j.settings.opts||S.opts;S.qs=j.settings.qs||S.qs}
+ if(j.settings&&j.settings.branches){S.branches=j.settings.branches;S.opts=j.settings.opts||S.opts;S.qs=j.settings.qs||S.qs;S.tn=j.settings.tn||S.tn}
  for(const x of (j.records||[]))await setDoc(doc(db,'records',x.id),x);
  buildDL();loadAll();save();msg('Restore complete ✔')}catch(x){msg('Restore failed: '+(x.message||'invalid file'))}};r.readAsText(f)};
 
@@ -362,8 +429,8 @@ let unsubs=[];
 function startSync(){
  unsubs.push(onSnapshot(doc(db,'settings','main'),snap=>{
   if(!snap.exists()){lastS='';flush();return}
-  if(tmr)return;const d=snap.data(),o=JSON.stringify({opts:d.opts,qs:d.qs});if(o===lastS)return;
-  lastS=o;S.opts=d.opts||S.opts;S.qs=d.qs||S.qs;buildDL();fillFx();fillSet();render()}));
+  if(tmr)return;const d=snap.data(),o=JSON.stringify({opts:d.opts,qs:d.qs,tn:d.tn});if(o===lastS)return;
+  lastS=o;S.opts=d.opts||S.opts;S.qs=d.qs||S.qs;S.tn=d.tn||S.tn;fillTypes(true);buildDL();fillFx();fillSet();render()}));
  unsubs.push(onSnapshot(collection(db,'branches'),snap=>{
   if(snap.empty){lastB=[];flush();return}
   if(tmr)return;
