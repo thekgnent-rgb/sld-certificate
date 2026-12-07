@@ -164,6 +164,10 @@ button.d{background:var(--er)}
  <h3>Copy text</h3>
  <textarea id="ct" rows="7" readonly></textarea>
  <button id="cp" style="margin-top:6px;width:100%">📋 Copy text</button>
+ <button class="s" id="togCtf" style="margin-top:6px;width:100%">⚙ Copy text format</button>
+ <div id="ctfb" class="sub"><label>Format for this certificate type</label><textarea id="ctf" rows="7"></textarea>
+  <div class="hint">Write the text and put field names in { }. <b>{reg}</b> = as typed, <b>{REG}</b> = UPPERCASE.<br>Both types: sr ren nxt nrn sg ta tr sp vm vmk reg ch en cn ph ad brand dealer<br>Type 1: mf gt cop copd ag seal sld gear wir rem tech<br>Type 2: rnw pl rd my ee dn da sm st inv invd<br>Type 1 and Type 2 each keep their own format.</div>
+  <button class="s" id="ctfR" style="margin-top:6px">Reset to default</button></div>
 </div>
 <div class="prev"><div id="cert"></div></div>
 </div>
@@ -214,6 +218,7 @@ const FXA={mf:'Manufacture name',gt:'Governor type',ta:'Type approval no.',tr:'T
 const FXB={pl:'Place',vmk:'Vehicle make',vm:'Vehicle model',my:'Manufacture year',ta:'Tac number',tr:'Test report no.',sp:'Set speed',dn:'Dealer name',da:'Dealer address',sm:'SLD model',st:'SLD type'};
 const FX={...FXA,...FXB},FXT=()=>S.type==='b'?FXB:FXA;
 const seedOpts={mf:['Grl Engineers'],ta:['CC1763'],tr:['CT0VM0930'],cop:['CC0BP5060'],copd:['31 Mar 2027'],ag:['ICAT'],sp:['60','80'],vm:['MAHINDRA BOLERO PICKUP'],vmk:['MAHINDRA'],sld:['OK','NOT OK'],gear:['OK','NOT OK'],wir:['OK','NOT OK'],tech:['HO']};
+const CTF={a:'{MF}/SLD NO-{SG}, DATE OF RENEWAL- {ren}, NEXT RENEWAL DATE- {nrn}, MAKE- {VMK}, MODEL- {VM}, SET SPEED- {sp}, VEHICLE REGISTRATION NO- {REG}, ENGINE NO- {EN}, CHASSIS NO- {CH}, CUSTOMER NAME- {CN}, MOBILE- {ph}, DEALER NAME- {DEALER}',b:'{BRAND}/SLD NO-{SG}, DATE OF ISSUE- {ren}, RENEWAL DATE- {nrn}, MAKE- {VMK}, MODEL- {VM}, SET SPEED- {sp}, VEHICLE REGISTRATION NO- {REG}, ENGINE NO- {EN}, CHASSIS NO- {CH}, CUSTOMER NAME- {CN}, MOBILE- {ph}, DEALER NAME- {DEALER}'};
 const seedB={pl:['Maharashtra'],vmk:['TATA'],vm:['TATA LPK 2518'],ta:['CE0103'],tr:['MICR'],sp:['60','80'],sm:['MASL-A1050'],st:['Fuel Type']};
 const defBranches=[
  {name:'Your Brand – Branch 1',addr:'Branch 1 address, City, State – PIN',con:'+91 00000-00000, email@yourbrand.com',sp:'',logo:'',stamp:'',lh:100,sh:80},
@@ -221,7 +226,7 @@ const defBranches=[
 const blank=()=>({sr:'',ren:today(),nxt:addYear(today()),nrn:addYear(today()),sg:'',mf:'',gt:'',ta:'',tr:'',cop:'',copd:'',ag:'',sp:'60',seal:'',vm:'',vmk:'',reg:'',ch:'',en:'',cn:'',ph:'',ad:'',sld:'',gear:'',wir:'',rem:'',tech:'',rnw:'',pl:'',rd:'',my:'',ee:'',dn:'',da:'',sm:'',st:'',inv:'',invd:''});
 const sampleB={rnw:'RNW/2026-2027/MH0840815',pl:'Maharashtra',ren:'2026-11-30',nrn:'2027-11-29',sg:'CE01030097079',reg:'MH08W8135',vm:'TATA LPK 2518',vmk:'TATA',en:'57835',ch:'00756',rd:'2015-30-04',my:'2015',cn:'SUDARSHAN ENTERPRISES',ph:'9552896948',ad:'RATNAGIRI',dn:'K G N ENTERPRISES',da:'kgn enterprises ratnagiri',sm:'MASL-A1050',ta:'CE0103',st:'Fuel Type',tr:'MICR',inv:'2026-3078',invd:'24-06-2022',sp:'60'};
 const sample={sr:'974431807',ren:'2026-12-06',nxt:'2027-12-05',nrn:'2027-12-05',sg:'210360566',mf:'Grl Engineers',gt:'',ta:'CC1763',tr:'CT0VM0930',cop:'CC0BP5060',copd:'31 Mar 2027',ag:'ICAT',sp:'60',seal:'3GBT077577',vm:'MAHINDRA BOLERO PICKUP',vmk:'MAHINDRA',reg:'MH08W5655',ch:'11666',en:'63076',cn:'SHANTADURGA GAS',ph:'8788484974',ad:'RATNAGIRI',sld:'',gear:'',wir:'',rem:'',tech:'HO'};
-let S={branches:defBranches,active:0,qr:'',qs:100,data:blank(),opts:seedOpts,ob:seedB,cur:null,qb:113,st:{},type:'a',tn:{a:'Type 1 – Re-Calibration',b:'Type 2 – AMC Renewal'}};
+let S={branches:defBranches,active:0,qr:'',qs:100,data:blank(),opts:seedOpts,ob:seedB,ctf:{...CTF},cur:null,qb:113,st:{},type:'a',tn:{a:'Type 1 – Re-Calibration',b:'Type 2 – AMC Renewal'}};
 let R=[];
 try{const r=localStorage.getItem('cert-draft');if(r){const p=JSON.parse(r);S.type=p.type||'a';S.st=p.st||{a:{data:p.data,qr:p.qr||'',cur:p.cur||null,of:p.of||'',active:p.active||0}};S.qb=p.qb||113;const x=S.st[S.type]||{};S.data={...blank(),...x.data};S.qr=x.qr||'';S.cur=x.cur||null;S.of=x.of||'';S.active=x.active||0}}catch(e){}
 S.opts=S.opts||seedOpts;S.ob=S.ob||seedB;S.qs=S.qs||100;S.data={...blank(),...S.data};S.BR={a:S.branches,b:JSON.parse(JSON.stringify(defBranches)).map(x=>({...x,lh:45}))};S.branches=S.BR[S.type];[...S.BR.a,...S.BR.b].forEach(b=>{b.lh=b.lh||100;b.sh=b.sh||80;b.sp=b.sp||''});
@@ -235,7 +240,7 @@ function save(){try{stash();localStorage.setItem('cert-draft',JSON.stringify({st
  if(!configured)return;clearTimeout(tmr);tmr=setTimeout(flush,900)}
 async function flush(){tmr=null;try{
  for(const t of ['a','b'])for(let i=0;i<S.BR[t].length;i++){const j=JSON.stringify(S.BR[t][i]);if(j!==lastB[t][i]){if(j.length>900000){msg('Logo/stamp is too large – use a smaller image.');continue}await setDoc(doc(db,t==='a'?'branches':'branchesB','b'+i),S.BR[t][i]);lastB[t][i]=j}}
- const o=JSON.stringify({opts:S.opts,ob:S.ob,qs:S.qs,qb:S.qb,tn:S.tn});if(o!==lastS){await setDoc(doc(db,'settings','main'),{opts:S.opts,ob:S.ob,qs:S.qs,qb:S.qb,tn:S.tn});lastS=o}
+ const o=JSON.stringify({opts:S.opts,ob:S.ob,ctf:S.ctf,qs:S.qs,qb:S.qb,tn:S.tn});if(o!==lastS){await setDoc(doc(db,'settings','main'),{opts:S.opts,ob:S.ob,ctf:S.ctf,qs:S.qs,qb:S.qb,tn:S.tn});lastS=o}
  }catch(e){msg('Cloud save error: '+(e.message||e))}}
 const B=()=>S.branches[S.active];
 
@@ -327,8 +332,13 @@ function renderB(d,b,lh,qs){
  ${T(0,533.4,'Dealer','','left:327.8pt;width:200pt;text-align:center;font-size:8.5pt;font-weight:700;margin-left:-100pt;left:428pt')}
  ${T(0,553.7,'(Authorised Signatory)','','width:200pt;text-align:center;font-size:8.5pt;margin-left:-100pt;left:428pt')}
  </div>`}
-function upText(d,b){const U=x=>String(x||'').toUpperCase();
- $('#ct').value=`${S.type==='b'?U(b.name):U(d.mf)}/SLD NO-${U(d.sg)}, DATE OF RENEWAL- ${fmt(d.ren)}, NEXT RENEWAL DATE- ${fmt(d.nrn)}, MAKE- ${U(d.vmk)}, MODEL- ${U(d.vm)}, SET SPEED- ${d.sp||''}, VEHICLE REGISTRATION NO- ${U(d.reg)}, ENGINE NO- ${U(d.en)}, CHASSIS NO- ${U(d.ch)}, CUSTOMER NAME- ${U(d.cn)}, MOBILE- ${d.ph||''}, DEALER NAME- ${U(S.type==='b'&&d.dn?d.dn:(b.sp||b.name))}`}
+function upText(d,b){
+ const tpl=S.ctf[S.type]||CTF[S.type],dt=S.type==='b'?f2:fmt;
+ const val=k=>{const l=k.toLowerCase();let v;
+  if(l==='brand')v=b.name;else if(l==='dealer')v=S.type==='b'&&d.dn?d.dn:(b.sp||b.name);
+  else if(l==='ren'||l==='nxt'||l==='nrn')v=dt(d[l]);else if(l in d)v=d[l];else return null;
+  v=String(v??'');return k===k.toUpperCase()?v.toUpperCase():v};
+ $('#ct').value=tpl.replace(/\{([A-Za-z_]+)\}/g,(m,k)=>{const v=val(k);return v===null?m:v})}
 function buildDL(){$('#dls').innerHTML=Object.keys(FXT()).map(k=>`<datalist id="dl-${k}">${(O()[k]||[]).map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`).join('')}
 function fillBranchSel(){const s=$('#branch');s.innerHTML=S.branches.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');s.value=S.active}
 function fillSet(){const b=B();$('#bName').value=b.name;$('#bAddr').value=b.addr;$('#bCon').value=b.con;$('#bSp').value=b.sp||'';$('#bJur').value=b.jur||'Delhi';
@@ -342,7 +352,11 @@ function fillTypes(keep){$('#ctype').innerHTML=['a','b'].map(k=>`<option value="
 function applyType(){const b=S.type==='b';
  document.querySelectorAll('[data-k]').forEach(i=>{if(AO.includes(i.dataset.k))wrapOf(i).forEach(e=>e.style.display=b?'none':'')});
  $('#nxt').parentElement.style.display=b?'none':'';$('#hChk').style.display=b?'none':'';$('#bx').style.display=b?'block':'none';$('#bJurW').style.display=b?'':'none';$('#bSp').style.display=$('#bSp').previousElementSibling.style.display=b?'none':'';$('#hSg').textContent=b?'Speed limiter':'Speed governor'}
-function loadAll(){buildDL();fillFxSel();fillBranchSel();fillSet();fillForm();fillTypes();applyType();render()}
+function fillCtf(){$('#ctf').value=S.ctf[S.type]||CTF[S.type]}
+function loadAll(){fillCtf();buildDL();fillFxSel();fillBranchSel();fillSet();fillForm();fillTypes();applyType();render()}
+$('#togCtf').onclick=()=>{const s=$('#ctfb');s.style.display=s.style.display==='block'?'none':'block'};
+$('#ctf').oninput=e=>{S.ctf[S.type]=e.target.value;refresh()};
+$('#ctfR').onclick=()=>{S.ctf[S.type]=CTF[S.type];fillCtf();refresh()};
 $('#ctype').onchange=e=>{setType(e.target.value);loadAll();save()};
 $('#togTn').onclick=()=>{const s=$('#tnb');s.style.display=s.style.display==='block'?'none':'block'};
 ['a','b'].forEach(k=>$('#tn_'+k).oninput=e=>{S.tn[k]=e.target.value;fillTypes(true);refresh()});
@@ -424,9 +438,9 @@ async function dlPdf(){try{msg('Creating PDF…');const c=await grab();const {js
 async function dlImg(){try{const c=await grab();const b=await new Promise(r=>c.toBlob(r,'image/png'));dlFile(fname('png'),b);msg('Image downloaded ✔')}catch(e){msg('Image failed.')}}
 $('#dlPdf').onclick=dlPdf;$('#dlImg').onclick=dlImg;
 $('#cp').onclick=async()=>{const t=$('#ct'),b=$('#cp');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}b.textContent='✔ Copied';setTimeout(()=>b.textContent='📋 Copy text',1800)};
-$('#bk').onclick=()=>{dlFile('certificate-backup-'+today()+'.json',new Blob([JSON.stringify({settings:{branches:S.BR.a,branchesB:S.BR.b,opts:S.opts,ob:S.ob,qs:S.qs,qb:S.qb,tn:S.tn},records:R})],{type:'application/json'}));msg('Backup downloaded ✔')};
+$('#bk').onclick=()=>{dlFile('certificate-backup-'+today()+'.json',new Blob([JSON.stringify({settings:{branches:S.BR.a,branchesB:S.BR.b,opts:S.opts,ob:S.ob,ctf:S.ctf,qs:S.qs,qb:S.qb,tn:S.tn},records:R})],{type:'application/json'}));msg('Backup downloaded ✔')};
 $('#rs').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const j=JSON.parse(r.result);
- if(j.settings&&j.settings.branches){S.BR.a=j.settings.branches;if(j.settings.branchesB)S.BR.b=j.settings.branchesB;S.branches=S.BR[S.type];S.qb=j.settings.qb||S.qb;S.ob=j.settings.ob||S.ob;S.opts=j.settings.opts||S.opts;S.qs=j.settings.qs||S.qs;S.tn=j.settings.tn||S.tn}
+ if(j.settings&&j.settings.branches){S.BR.a=j.settings.branches;if(j.settings.branchesB)S.BR.b=j.settings.branchesB;S.branches=S.BR[S.type];S.qb=j.settings.qb||S.qb;S.ob=j.settings.ob||S.ob;if(j.settings.ctf)S.ctf={...S.ctf,...j.settings.ctf};S.opts=j.settings.opts||S.opts;S.qs=j.settings.qs||S.qs;S.tn=j.settings.tn||S.tn}
  for(const x of (j.records||[]))await setDoc(doc(db,'records',x.id),x);
  buildDL();loadAll();save();msg('Restore complete ✔')}catch(x){msg('Restore failed: '+(x.message||'invalid file'))}};r.readAsText(f)};
 
@@ -435,8 +449,8 @@ let unsubs=[];
 function startSync(){
  unsubs.push(onSnapshot(doc(db,'settings','main'),snap=>{
   if(!snap.exists()){lastS='';flush();return}
-  if(tmr)return;const d=snap.data(),o=JSON.stringify({opts:d.opts,ob:d.ob,qs:d.qs,qb:d.qb,tn:d.tn});if(o===lastS)return;
-  lastS=o;S.opts=d.opts||S.opts;S.qs=d.qs||S.qs;S.qb=d.qb||S.qb;S.ob=d.ob||S.ob;S.tn=d.tn||S.tn;fillTypes(true);buildDL();fillFx();fillSet();render()}));
+  if(tmr)return;const d=snap.data(),o=JSON.stringify({opts:d.opts,ob:d.ob,ctf:d.ctf,qs:d.qs,qb:d.qb,tn:d.tn});if(o===lastS)return;
+  lastS=o;S.opts=d.opts||S.opts;S.qs=d.qs||S.qs;S.qb=d.qb||S.qb;S.ob=d.ob||S.ob;S.ctf=d.ctf?{...S.ctf,...d.ctf}:S.ctf;fillCtf();S.tn=d.tn||S.tn;fillTypes(true);buildDL();fillFx();fillSet();render()}));
  [['a','branches'],['b','branchesB']].forEach(([t,c])=>unsubs.push(onSnapshot(collection(db,c),snap=>{
   if(snap.empty){lastB[t]=[];flush();return}
   if(tmr)return;
