@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Re-Calibration Certificate Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;700&display=swap">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f4f6;--card:#fff;--tx:#111827;--mut:#6b7280;--bd:#d1d5db;--ac:#1d4ed8;--ok:#15803d;--wn:#b45309;--er:#b91c1c}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111827;--card:#1f2937;--tx:#f3f4f6;--mut:#9ca3af;--bd:#374151;--ac:#60a5fa;--ok:#4ade80;--wn:#fbbf24;--er:#f87171}}
@@ -55,7 +57,8 @@ button.d{background:var(--er)}
 .ft>div{flex:1}.ft{position:relative}#cert>*{flex-shrink:0}.ft .sp{position:absolute;left:71%;bottom:0;transform:translateX(-50%);text-align:center}.ft .sp img{display:block;margin:0 auto;object-fit:contain}.ft .m{text-align:center}.ft .m big{display:block;font-size:22px;margin-bottom:8px}.ft .m img{display:block;margin:0 auto 6px;object-fit:contain}.ft .r{text-align:right}.ft .r big{display:block;font-size:17px;margin-bottom:34px}
 .lg{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .lg .panel{width:340px}
-#cert.b{display:block;padding:0;position:relative;overflow:hidden;font-family:Arial,Helvetica,sans-serif}
+#cert,#cert.b{background:#fff!important;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+#cert.b{display:block;padding:0;position:relative;overflow:hidden;font-family:'Trebuchet MS','Fira Sans',Arial,Helvetica,sans-serif}
 .mb{position:absolute;left:58.15pt;top:43.6pt;width:479pt;height:621.15pt;border:.75pt solid #02002e;overflow:hidden}
 .mb .t{position:absolute;line-height:1;white-space:nowrap;color:#000}
 .mb .h{font-size:8.5pt;font-weight:700}.mb .l{font-size:8pt}.mb .v{font-size:6.5pt}
@@ -446,10 +449,10 @@ $('#tCert').onclick=()=>show('c');$('#tRec').onclick=()=>show('r');
 /* downloads */
 function dlFile(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 const fname=ext=>('Certificate_'+(S.data.reg||'vehicle')+'_'+(S.data.ren||'')+'.'+ext).replace(/\s+/g,'');
-const grab=()=>html2canvas($('#cert'),{scale:2,backgroundColor:'#fff',useCORS:true});
+const grab=async()=>{try{await document.fonts.ready}catch(e){}return html2canvas($('#cert'),{scale:3,backgroundColor:'#ffffff',useCORS:true})};
 async function dlPdf(){try{msg('Creating PDF…');const c=await grab();const {jsPDF}=window.jspdf;const p=new jsPDF('p','mm','a4');
  let w=210,h=w*c.height/c.width;if(h>297){w=210*297/h;h=297}
- p.addImage(c.toDataURL('image/jpeg',0.95),'JPEG',(210-w)/2,0,w,h);
+ p.addImage(c.toDataURL('image/png'),'PNG',(210-w)/2,0,w,h,undefined,'FAST');
  dlFile(fname('pdf'),p.output('blob'));msg('PDF downloaded ✔')}catch(e){msg('PDF failed: '+(e&&e.message||e))}}
 async function dlImg(){try{const c=await grab();const b=await new Promise(r=>c.toBlob(r,'image/png'));dlFile(fname('png'),b);msg('Image downloaded ✔')}catch(e){msg('Image failed.')}}
 $('#dlPdf').onclick=dlPdf;$('#dlImg').onclick=dlImg;
