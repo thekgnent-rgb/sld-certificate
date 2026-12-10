@@ -69,7 +69,7 @@ button.d{background:var(--er)}
 .mb .qp{position:absolute;border:1px dashed #999;display:flex;align-items:center;justify-content:center;color:#999;font-size:9px}
 @media print{
  body{background:#fff}.lg,.panel,.noprint,.tabs,#vRec{display:none!important}
- .wrap{padding:0}.prev{overflow:visible}#cert{box-shadow:none;margin:0}
+ .wrap{padding:0}.prev{overflow:visible}#cert{box-shadow:none;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  @page{size:A4;margin:0}
 }
 </style>
@@ -92,8 +92,7 @@ button.d{background:var(--er)}
  <div id="tnb" class="sub"><label>Name of type 1</label><input id="tn_a"><label>Name of type 2</label><input id="tn_b"><label>Name of type 3</label><input id="tn_c"><label>Name of type 4</label><input id="tn_d"></div>
  <div class="acts">
   <button id="save">💾 Save</button>
-  <button id="dlPdf">⬇ PDF</button>
-  <button id="dlImg" class="s">⬇ Image</button>
+  <button id="prSharp">⬇ PDF (Print / Save as PDF)</button>
  </div>
  <div class="acts" style="margin-top:6px">
   <button id="renew" class="s">🔁 Renew (next year)</button>
@@ -346,7 +345,7 @@ function renderD(d,b,qs){
  const SH=(y,t,x2)=>T(98,y,`<b><u>${t}</u></b>`)+(x2||'');
  const lhS=(b.lh||75)/K,qsS=qs/K,ssS=(b.sh||56)/K;
  const name=String(b.name||'').toUpperCase(),rc=Math.max(0,b.hl==null?3:+b.hl||0);
- const nfs=Math.min(34,Math.floor(545/(Math.max(name.length,1)*0.8)));
+ const nfs=Math.min(32,Math.floor(545/(Math.max(name.length,1)*0.8)));
  const title=name.slice(0,rc).split('').map((ch,i)=>`<b style="color:${i%2?'#283080':'#e02020'}">${esc(ch)}</b>`).join('')+esc(name.slice(rc));
  const tag=esc(b.tag||'').replace(/\bARAI\b/,'<b><i>ARAI</i></b>');
  const ic={
@@ -362,7 +361,7 @@ function renderD(d,b,qs){
  <div style="position:absolute;left:90px;top:48px;width:778px;height:947px;border:3.5px solid #000;box-sizing:border-box"></div>
  <img style="position:absolute;left:118px;top:${(58+(95-lhS)/2).toFixed(1)}px;height:${lhS}px;max-width:116px;object-fit:contain" src="${b.logo||ph(b.name)}" alt="">
  ${T(235,66,tag,17,'color:#b0462a')}
- ${T(235,92,title,nfs,"color:#283080;white-space:nowrap;letter-spacing:1px;font-family:'Bodoni MT','Libre Bodoni','Bodoni 72',Didot,'Times New Roman',serif")}
+ ${T(235,90,title,nfs,"color:#283080;white-space:nowrap;letter-spacing:1px;font-family:'Bodoni MT','Libre Bodoni','Bodoni 72',Didot,'Times New Roman',serif")}
  ${T(235,112,esc(b.iso||''),12.2)}
  ${T(235,128,esc(b.addr),14.8)}
  ${T(235,148,con,14.8)}
@@ -620,7 +619,7 @@ function renderRec(){
 $('#rl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const r=R.find(x=>x.id===b.dataset.id);if(!r)return;
  if(b.dataset.a==='open')openRec(r);
  if(b.dataset.a==='renew')renewFrom(r.data,r.id,r.type||'a');
- if(b.dataset.a==='pdf'){openRec(r);await new Promise(x=>setTimeout(x,150));dlPdf()}
+ if(b.dataset.a==='pdf'){openRec(r);await new Promise(x=>setTimeout(x,300));try{await document.fonts.ready}catch(e){}window.print()}
  if(b.dataset.a==='del'){if(b.dataset.sure){deleteDoc(doc(db,'records',r.id))}else{b.dataset.sure=1;b.textContent='Sure?'}}};
 $('#rf').onchange=renderRec;$('#rq').oninput=renderRec;
 
@@ -632,13 +631,13 @@ $('#tCert').onclick=()=>show('c');$('#tRec').onclick=()=>show('r');
 /* downloads */
 function dlFile(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 const fname=ext=>('Certificate_'+(S.data.reg||'vehicle')+'_'+(S.data.ren||'')+'.'+ext).replace(/\s+/g,'');
-const grab=async()=>{try{await document.fonts.ready}catch(e){}return html2canvas($('#cert'),{scale:3,backgroundColor:'#ffffff',useCORS:true})};
+const grab=async()=>{try{await document.fonts.ready}catch(e){}return html2canvas($('#cert'),{scale:4,backgroundColor:'#ffffff',useCORS:true})};
 async function dlPdf(){try{msg('Creating PDF…');const c=await grab();const {jsPDF}=window.jspdf;const p=new jsPDF('p','mm','a4');
  let w=210,h=w*c.height/c.width;if(h>297){w=210*297/h;h=297}
  p.addImage(c.toDataURL('image/png'),'PNG',(210-w)/2,0,w,h,undefined,'FAST');
  dlFile(fname('pdf'),p.output('blob'));msg('PDF downloaded ✔')}catch(e){msg('PDF failed: '+(e&&e.message||e))}}
 async function dlImg(){try{const c=await grab();const b=await new Promise(r=>c.toBlob(r,'image/png'));dlFile(fname('png'),b);msg('Image downloaded ✔')}catch(e){msg('Image failed.')}}
-$('#dlPdf').onclick=dlPdf;$('#dlImg').onclick=dlImg;
+$('#prSharp').onclick=async()=>{try{await document.fonts.ready}catch(e){}window.print()};
 $('#cp').onclick=async()=>{const t=$('#ct'),b=$('#cp');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}b.textContent='✔ Copied';setTimeout(()=>b.textContent='📋 Copy text',1800)};
 $('#bk').onclick=()=>{dlFile('certificate-backup-'+today()+'.json',new Blob([JSON.stringify({settings:{branches:S.BR.a,branchesB:S.BR.b,branchesC:S.BR.c,branchesD:S.BR.d,opts:S.opts,ob:S.ob,ctf:S.ctf,qs:S.qs,qb:S.qb,oc:S.oc,qc:S.qc,od:S.od,qd:S.qd,tn:S.tn},records:R})],{type:'application/json'}));msg('Backup downloaded ✔')};
 $('#rs').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const j=JSON.parse(r.result);
